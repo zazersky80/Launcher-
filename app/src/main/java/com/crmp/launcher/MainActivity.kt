@@ -166,35 +166,45 @@ class MainActivity : Activity() {
         }.start()
     }
 
-    private fun launchGame() {
-        val nick = editNick.text.toString().trim()
-        writeClientSettings(nick)
+private fun launchGame() {
+    val nick = editNick.text.toString().trim()
+    writeClientSettings(nick)
 
-        val intent = packageManager.getLaunchIntentForPackage(Config.GAME_PACKAGE)
-        if (intent == null) {
-            val dlg = AlertDialog.Builder(this)
-                .setTitle("Клиент не установлен")
-                .setMessage("Не найден клиент игры (${Config.GAME_PACKAGE}).")
-                .setNegativeButton("Закрыть", null)
-            if (Config.CLIENT_APK_URL.isNotEmpty()) {
-                dlg.setPositiveButton("Скачать") { _, _ ->
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Config.CLIENT_APK_URL)))
-                }
-            }
-            dlg.show()
-            return
-        }
-
-        // Передаём данные и через extras — если клиент умеет их читать
+    val intent = packageManager.getLaunchIntentForPackage(Config.GAME_PACKAGE)
+    if (intent != null) {
         intent.putExtra("host", Config.SERVER_IP)
         intent.putExtra("port", Config.SERVER_PORT)
         intent.putExtra("nick", nick)
         intent.putExtra("name", nick)
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         startActivity(intent)
+        return
     }
 
-    /** SAMP/settings.ini — формат, который читают SA-MP/CRMP mobile клиенты. */
+    // Fallback: пробуем запустить через CATEGORY_LAUNCHER
+    val fallbackIntent = Intent(Intent.ACTION_MAIN).apply {
+        addCategory(Intent.CATEGORY_LAUNCHER)
+        setPackage(Config.GAME_PACKAGE)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    try {
+        startActivity(fallbackIntent)
+        return
+    } catch (e: ActivityNotFoundException) {
+        // клиент реально не установлен — показываем диалог
+    }
+
+    val dlg = AlertDialog.Builder(this)
+        .setTitle("Клиент не установлен")
+        .setMessage("Не найден клиент игры (${Config.GAME_PACKAGE}).")
+        .setNegativeButton("Закрыть", null)
+    if (Config.CLIENT_APK_URL.isNotEmpty()) {
+        dlg.setPositiveButton("Скачать") { _, _ ->
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Config.CLIENT_APK_URL)))
+        }
+    }
+    dlg.show()
+}
     private fun writeClientSettings(nick: String) {
         try {
             val dir = File(gameDir, "SAMP")
