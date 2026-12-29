@@ -1,5 +1,6 @@
 package com.crmp.launcher
 
+import android.content.ActivityNotFoundException
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
