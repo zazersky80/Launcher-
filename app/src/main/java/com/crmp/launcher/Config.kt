@@ -25,7 +25,7 @@ const val GAME_PACKAGE = "com.crmpmobile.launcher"
      * Папка в памяти телефона (/sdcard/<CACHE_FOLDER>), куда распаковывается кэш
      * и пишется SAMP/settings.ini (ник + адрес сервера). Клиент должен читать файлы отсюда.
      */
-    const val CACHE_FOLDER = "/sdcard/BlackRussia"
+const val CACHE_FOLDER = "/sdcard/Android/data/com.crmp.sampmobile/files"
 
     /**
      * Ссылка, откуда скачать клиент, если он не установлен (откроется в браузере).
